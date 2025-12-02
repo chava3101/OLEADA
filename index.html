@@ -1,0 +1,847 @@
+<!-- <!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, minimum-scale=1, user-scalable=no">
+  <title>Modo Isla - Terrain Viewer</title>
+  <script src="https://cesium.com/downloads/cesiumjs/releases/1.112/Build/Cesium/Cesium.js"></script>
+  <link href="https://cesium.com/downloads/cesiumjs/releases/1.112/Build/Cesium/Widgets/widgets.css" rel="stylesheet">
+  <style>
+    @import url(https://cesium.com/downloads/cesiumjs/releases/1.112/Build/Cesium/Widgets/lighter.css);
+    
+    html, body, #cesiumContainer {
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+    }
+  </style>
+</head>
+<body>
+  <div id="cesiumContainer"></div>
+  <script>
+    // Your Cesium Ion access token
+    Cesium.Ion.defaultAccessToken = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJqdGkiOiJhMzUwNWVhMi00MmM2LTQ4OWItYWUyNy0wNDU0NTQzNmVlY2IiLCJpZCI6MzY0NTcxLCJpYXQiOjE3NjQyNjk1NTJ9.pXVwWJSneIAo2oeF0Xo1HgBlDPZlHDlOPg7jpaX0zME';
+
+    // Initialize the Cesium Viewer
+    const viewer = new Cesium.Viewer('cesiumContainer', {
+      terrainProvider: undefined, // We'll set this below
+      baseLayerPicker: false,
+      geocoder: false,
+      homeButton: true,
+      sceneModePicker: false,
+      navigationHelpButton: true,
+      animation: false,
+      timeline: false,
+      fullscreenButton: true,
+      vrButton: false,
+      infoBox: true,
+      selectionIndicator: false,
+      shadows: true,
+      shouldAnimate: true
+    });
+
+    // Better camera controls
+    viewer.scene.screenSpaceCameraController.enableCollisionDetection = false;
+    viewer.scene.screenSpaceCameraController.minimumZoomDistance = 10;
+    viewer.scene.screenSpaceCameraController.maximumZoomDistance = 50000;
+
+    // Configure better rotation behavior
+    viewer.scene.screenSpaceCameraController.inertiaSpin = 0.9;
+    viewer.scene.screenSpaceCameraController.inertiaTranslate = 0.9;
+    viewer.scene.screenSpaceCameraController.inertiaZoom = 0.8;
+
+    // Load assets asynchronously
+    async function loadAssets() {
+      try {
+        console.log('Loading custom terrain...');
+        
+        // Load your custom terrain (DEM)
+        const terrainProvider = await Cesium.CesiumTerrainProvider.fromIonAssetId(4166449);
+        viewer.terrainProvider = terrainProvider;
+        console.log('✓ Terrain loaded');
+
+        // Add your custom imagery on top of default base layer
+        console.log('Loading custom imagery...');
+        const imageryProvider = await Cesium.IonImageryProvider.fromAssetId(4166452);
+        const imageryLayer = viewer.imageryLayers.addImageryProvider(imageryProvider);
+        
+        // Adjust imagery settings
+        imageryLayer.brightness = 1.0;
+        imageryLayer.contrast = 1.1;
+        imageryLayer.saturation = 1.0;
+        
+        console.log('✓ Imagery loaded');
+
+        // Enable lighting for better depth perception
+        viewer.scene.globe.enableLighting = true;
+        
+        // Fly to your terrain area (Marseille, France)
+        viewer.camera.flyTo({
+          destination: Cesium.Cartesian3.fromDegrees(5.378, 43.285, 5000),
+          orientation: {
+            heading: Cesium.Math.toRadians(0),
+            pitch: Cesium.Math.toRadians(-45),
+            roll: 0.0
+          },
+          duration: 3
+        });
+
+      } catch (error) {
+        console.error('Error loading assets:', error);
+        alert('Error loading terrain or imagery:\n' + error.message);
+      }
+    }
+
+    // Load the assets
+    loadAssets();
+
+    // Log camera position on click (useful for finding good viewpoints)
+    viewer.screenSpaceEventHandler.setInputAction(function(click) {
+      const cartesian = viewer.camera.pickEllipsoid(click.position, viewer.scene.globe.ellipsoid);
+      if (cartesian) {
+        const cartographic = Cesium.Cartographic.fromCartesian(cartesian);
+        const longitude = Cesium.Math.toDegrees(cartographic.longitude).toFixed(6);
+        const latitude = Cesium.Math.toDegrees(cartographic.latitude).toFixed(6);
+        const height = cartographic.height.toFixed(2);
+        
+        console.log(`Clicked position: [${longitude}, ${latitude}, ${height}m]`);
+        console.log(`Camera position:`, viewer.camera.position);
+        console.log(`Camera heading: ${Cesium.Math.toDegrees(viewer.camera.heading).toFixed(2)}°`);
+        console.log(`Camera pitch: ${Cesium.Math.toDegrees(viewer.camera.pitch).toFixed(2)}°`);
+      }
+    }, Cesium.ScreenSpaceEventType.LEFT_CLICK);
+
+  </script>
+</body>
+</html> -->
+
+
+
+<!-- <!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, minimum-scale=1, user-scalable=no">
+  <title>MODO ISLA - Alaska WorldDEM Neo Terrain Viewer</title>
+  <script src="https://cesium.com/downloads/cesiumjs/releases/1.112/Build/Cesium/Cesium.js"></script>
+  <link href="https://cesium.com/downloads/cesiumjs/releases/1.112/Build/Cesium/Widgets/widgets.css" rel="stylesheet">
+  <style>
+    @import url(https://cesium.com/downloads/cesiumjs/releases/1.112/Build/Cesium/Widgets/lighter.css);
+    
+    html, body, #cesiumContainer {
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+    }
+  </style>
+</head>
+<body>
+  <div id="cesiumContainer"></div>
+  <script>
+    // ============================================
+    // CONFIGURATION - MODIFY THESE FOR YOUR PROJECT
+    // ============================================
+    
+    // Cesium Ion Access Token
+    Cesium.Ion.defaultAccessToken = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJqdGkiOiJhMzUwNWVhMi00MmM2LTQ4OWItYWUyNy0wNDU0NTQzNmVlY2IiLCJpZCI6MzY0NTcxLCJpYXQiOjE3NjQyNjk1NTJ9.pXVwWJSneIAo2oeF0Xo1HgBlDPZlHDlOPg7jpaX0zME';
+    
+    // Asset IDs - Replace with your Cesium Ion asset IDs
+    const DEM_ASSET_ID = 4166486;        // REQUIRED: Your terrain/DEM asset ID
+    const IMAGERY_ASSET_ID = null;       // OPTIONAL: Your custom imagery asset ID (set to null to use default)
+    
+    // Initial Camera Position - [longitude, latitude, height_in_meters]
+    const CAMERA_DESTINATION = {
+      longitude: -154.827,   // Center longitude of your area
+      latitude: 58.000,      // Slightly south of center to show more terrain
+      height: 5000          // Higher camera for better overview
+    };
+    
+    // Initial Camera Orientation - [heading, pitch, roll] in degrees
+    const CAMERA_ORIENTATION = {
+      heading: 0,      // 0 = North, 90 = East, 180 = South, 270 = West
+      pitch: 0,      // -90 = straight down, 0 = horizon, more negative = steeper angle
+      roll: 0          // Usually keep at 0
+    };
+    
+    // Imagery Settings (only used if IMAGERY_ASSET_ID is set)
+    const IMAGERY_SETTINGS = {
+      brightness: 1.0,   // 0.0 = black, 1.0 = normal, 2.0 = very bright
+      contrast: 1.1,     // 0.0 = gray, 1.0 = normal, 2.0 = high contrast
+      saturation: 1.0    // 0.0 = grayscale, 1.0 = normal, 2.0 = very saturated
+    };
+    
+    // ============================================
+    // END CONFIGURATION
+    // ============================================
+
+    // Initialize the Cesium Viewer
+    const viewer = new Cesium.Viewer('cesiumContainer', {
+      terrainProvider: undefined,
+      baseLayerPicker: true,
+      geocoder: true,
+      homeButton: true,
+      sceneModePicker: true,
+      navigationHelpButton: true,
+      animation: false,
+      timeline: false,
+      fullscreenButton: true,
+      vrButton: false,
+      infoBox: true,
+      selectionIndicator: false,
+      shadows: true,
+      shouldAnimate: true
+    });
+
+    // Better camera controls for terrain viewing
+    viewer.scene.screenSpaceCameraController.enableCollisionDetection = false;
+    viewer.scene.screenSpaceCameraController.minimumZoomDistance = 10;
+    viewer.scene.screenSpaceCameraController.maximumZoomDistance = 50000;
+
+    // Configure better rotation behavior
+    viewer.scene.screenSpaceCameraController.inertiaSpin = 0.9;
+    viewer.scene.screenSpaceCameraController.inertiaTranslate = 0.9;
+    viewer.scene.screenSpaceCameraController.inertiaZoom = 0.8;
+
+    // Load terrain and optional imagery
+    async function loadAssets() {
+      try {
+        // ============================================
+        // LOAD TERRAIN (DEM)
+        // ============================================
+        console.log('Loading terrain from asset ID:', DEM_ASSET_ID);
+        const terrainProvider = await Cesium.CesiumTerrainProvider.fromIonAssetId(DEM_ASSET_ID);
+        viewer.terrainProvider = terrainProvider;
+        console.log('✓ Terrain loaded successfully');
+
+        // ============================================
+        // LOAD CUSTOM IMAGERY (OPTIONAL)
+        // ============================================
+        // Note: ArcGIS World Imagery is already set as default in viewer initialization
+        // Only load custom imagery if IMAGERY_ASSET_ID is specified
+        if (IMAGERY_ASSET_ID !== null) {
+          console.log('Loading custom imagery from asset ID:', IMAGERY_ASSET_ID);
+          
+          // Remove ArcGIS default to use only custom imagery
+          viewer.imageryLayers.removeAll();
+          
+          const imageryProvider = await Cesium.IonImageryProvider.fromAssetId(IMAGERY_ASSET_ID);
+          const imageryLayer = viewer.imageryLayers.addImageryProvider(imageryProvider);
+          
+          // Apply imagery settings
+          imageryLayer.brightness = IMAGERY_SETTINGS.brightness;
+          imageryLayer.contrast = IMAGERY_SETTINGS.contrast;
+          imageryLayer.saturation = IMAGERY_SETTINGS.saturation;
+          
+          console.log('✓ Custom imagery loaded successfully');
+        } else {
+          console.log('Using default Bing Maps imagery');
+        }
+
+        // Enable lighting for better depth perception
+        viewer.scene.globe.enableLighting = true;
+        
+        // Fly to the terrain area
+        viewer.camera.flyTo({
+          destination: Cesium.Cartesian3.fromDegrees(
+            CAMERA_DESTINATION.longitude,
+            CAMERA_DESTINATION.latitude,
+            CAMERA_DESTINATION.height
+          ),
+          orientation: {
+            heading: Cesium.Math.toRadians(CAMERA_ORIENTATION.heading),
+            pitch: Cesium.Math.toRadians(CAMERA_ORIENTATION.pitch),
+            roll: Cesium.Math.toRadians(CAMERA_ORIENTATION.roll)
+          },
+          duration: 3
+        });
+
+        console.log('Ready! Use mouse to navigate:');
+        console.log('- Left drag: Rotate');
+        console.log('- Right drag: Pan');
+        console.log('- Scroll: Zoom');
+
+      } catch (error) {
+        console.error('Error loading assets:', error);
+        alert('Error loading terrain or imagery:\n' + error.message + 
+              '\n\nMake sure:\n1. Asset(s) uploaded to Cesium Ion' +
+              '\n2. Assets fully processed (status shows "Complete")' +
+              '\n3. Assets set to "Public" or token has access' +
+              '\n4. Asset IDs are correct in configuration');
+      }
+    }
+
+    // Load the assets
+    loadAssets();
+
+    // Log camera position on click (useful for finding good viewpoints)
+    viewer.screenSpaceEventHandler.setInputAction(function(click) {
+      const cartesian = viewer.camera.pickEllipsoid(click.position, viewer.scene.globe.ellipsoid);
+      if (cartesian) {
+        const cartographic = Cesium.Cartographic.fromCartesian(cartesian);
+        const longitude = Cesium.Math.toDegrees(cartographic.longitude).toFixed(6);
+        const latitude = Cesium.Math.toDegrees(cartographic.latitude).toFixed(6);
+        const height = cartographic.height.toFixed(2);
+        
+        console.log(`Clicked: [${longitude}°, ${latitude}°] at ${height}m elevation`);
+        console.log(`Camera: [${Cesium.Math.toDegrees(viewer.camera.positionCartographic.longitude).toFixed(6)}°, ${Cesium.Math.toDegrees(viewer.camera.positionCartographic.latitude).toFixed(6)}°, ${viewer.camera.positionCartographic.height.toFixed(2)}m]`);
+      }
+    }, Cesium.ScreenSpaceEventType.LEFT_CLICK);
+
+    // Display configuration on load
+    console.log('='.repeat(60));
+    console.log('CESIUM TERRAIN VIEWER - CONFIGURATION');
+    console.log('='.repeat(60));
+    console.log('DEM Asset ID:', DEM_ASSET_ID);
+    console.log('Imagery Asset ID:', IMAGERY_ASSET_ID || 'None (using default)');
+    console.log('Camera Position:', `[${CAMERA_DESTINATION.longitude}°, ${CAMERA_DESTINATION.latitude}°, ${CAMERA_DESTINATION.height}m]`);
+    console.log('Camera Orientation:', `[heading: ${CAMERA_ORIENTATION.heading}°, pitch: ${CAMERA_ORIENTATION.pitch}°, roll: ${CAMERA_ORIENTATION.roll}°]`);
+    console.log('='.repeat(60));
+
+  </script>
+</body>
+</html> -->
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, minimum-scale=1, user-scalable=no">
+  <title>MODO ISLA - Terrain Viewer</title>
+  <script src="https://cesium.com/downloads/cesiumjs/releases/1.112/Build/Cesium/Cesium.js"></script>
+  <link href="https://cesium.com/downloads/cesiumjs/releases/1.112/Build/Cesium/Widgets/widgets.css" rel="stylesheet">
+  <style>
+    html, body, #cesiumContainer {
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+
+    #layerPanel {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      background: rgba(38, 38, 38, 0.95);
+      color: #fff;
+      padding: 12px;
+      border-radius: 6px;
+      z-index: 1000;
+      min-width: 240px;
+      max-height: 80vh;
+      overflow-y: auto;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.3);
+    }
+
+    #layerPanel h3 {
+      margin: 0 0 10px 0;
+      font-size: 14px;
+      font-weight: 600;
+      color: #fff;
+      border-bottom: 1px solid #444;
+      padding-bottom: 8px;
+    }
+
+    .layer-group {
+      margin-bottom: 12px;
+    }
+
+    .layer-group-title {
+      font-size: 11px;
+      color: #888;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+
+    .layer-item {
+      margin-bottom: 8px;
+      padding: 8px;
+      background: rgba(255,255,255,0.05);
+      border-radius: 4px;
+    }
+
+    .layer-header {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .layer-item input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      cursor: pointer;
+    }
+
+    .layer-item label {
+      font-size: 12px;
+      cursor: pointer;
+      flex: 1;
+    }
+
+    .layer-controls {
+      margin-top: 6px;
+      padding-left: 24px;
+    }
+
+    .opacity-control {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .opacity-control label {
+      font-size: 10px;
+      color: #aaa;
+      width: 50px;
+    }
+
+    .opacity-control input[type="range"] {
+      flex: 1;
+      height: 4px;
+      cursor: pointer;
+    }
+
+    .opacity-value {
+      font-size: 10px;
+      color: #aaa;
+      width: 30px;
+      text-align: right;
+    }
+
+    .layer-status {
+      font-size: 10px;
+      color: #666;
+      margin-left: 24px;
+    }
+
+    .layer-status.loading { color: #f0ad4e; }
+    .layer-status.error { color: #d9534f; }
+    .layer-status.ready { color: #5cb85c; }
+
+    #togglePanel {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      background: rgba(38, 38, 38, 0.95);
+      color: #fff;
+      padding: 8px 12px;
+      border-radius: 6px;
+      z-index: 1001;
+      cursor: pointer;
+      font-size: 12px;
+      display: none;
+    }
+
+    #togglePanel:hover {
+      background: rgba(58, 58, 58, 0.95);
+    }
+
+    .collapsed #layerPanel {
+      display: none;
+    }
+
+    .collapsed #togglePanel {
+      display: block;
+    }
+  </style>
+</head>
+<body>
+  <div id="cesiumContainer"></div>
+  
+  <div id="togglePanel" onclick="toggleLayerPanel()">Layers</div>
+  
+  <div id="layerPanel">
+    <h3>Layers <span style="float:right;cursor:pointer;font-size:16px;" onclick="toggleLayerPanel()">×</span></h3>
+    <div id="layerContent"></div>
+  </div>
+
+  <script>
+    // ============================================
+    // CONFIGURATION
+    // ============================================
+    
+    Cesium.Ion.defaultAccessToken = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJqdGkiOiJhMzUwNWVhMi00MmM2LTQ4OWItYWUyNy0wNDU0NTQzNmVlY2IiLCJpZCI6MzY0NTcxLCJpYXQiOjE3NjQyNjk1NTJ9.pXVwWJSneIAo2oeF0Xo1HgBlDPZlHDlOPg7jpaX0zME';
+    
+    // Terrain Asset
+    const DEM_ASSET_ID = 4170624;
+    
+    // Camera Settings
+    const CAMERA_DESTINATION = {
+      longitude: -109.997,
+      latitude: 22.8751,
+      height: 2500
+    };
+    
+    const CAMERA_ORIENTATION = {
+      heading: 0,
+      pitch: -45,
+      roll: 0
+    };
+
+    // ============================================
+    // LAYER CONFIGURATION
+    // Define your layers here. Set assetId to null to disable.
+    // ============================================
+    const LAYERS = {
+      // Base imagery overlay (e.g., high-res satellite)
+      imagery: {
+        name: 'Site Imagery 11 NOV 25',
+        assetId: 4181046,  // Set your imagery asset ID here
+        type: 'imagery',
+        defaultOpacity: 1.0,
+        defaultEnabled: false,
+        group: 'base'
+      },
+      
+      // Environmental layers from GEE
+      dynamicWorld: {
+        name: 'Dynamic World',
+        assetId: null,  // Set asset ID after uploading to Cesium Ion
+        type: 'imagery',
+        defaultOpacity: 0.7,
+        defaultEnabled: false,
+        group: 'landcover'
+      },
+      
+      landCover: {
+        name: 'Land Cover (ESA)',
+        assetId: null,
+        type: 'imagery',
+        defaultOpacity: 0.7,
+        defaultEnabled: false,
+        group: 'landcover'
+      },
+      
+      ndvi: {
+        name: 'NDVI',
+        assetId: null,
+        type: 'imagery',
+        defaultOpacity: 0.7,
+        defaultEnabled: false,
+        group: 'vegetation'
+      },
+      
+      ndwi: {
+        name: 'NDWI',
+        assetId: null,
+        type: 'imagery',
+        defaultOpacity: 0.7,
+        defaultEnabled: false,
+        group: 'vegetation'
+      },
+      
+      soilMoisture: {
+        name: 'Soil Moisture',
+        assetId: null,
+        type: 'imagery',
+        defaultOpacity: 0.7,
+        defaultEnabled: false,
+        group: 'soil'
+      },
+      
+      twi: {
+        name: 'Topographic Wetness',
+        assetId: 4180296,
+        type: 'imagery',
+        defaultOpacity: 0.7,
+        defaultEnabled: false,
+        group: 'topography'
+      },
+      
+      depthToWater: {
+        name: 'Depth to Water',
+        assetId: null,
+        type: 'imagery',
+        defaultOpacity: 0.7,
+        defaultEnabled: false,
+        group: 'topography'
+      },
+      
+      terrainConcavity: {
+        name: 'Terrain Concavity',
+        assetId: null,
+        type: 'imagery',
+        defaultOpacity: 0.7,
+        defaultEnabled: false,
+        group: 'topography'
+      }
+    };
+
+    const GROUP_LABELS = {
+      base: 'Base Layers',
+      landcover: 'Land Cover',
+      vegetation: 'Vegetation Indices',
+      soil: 'Soil Properties',
+      topography: 'Topography'
+    };
+
+    // ============================================
+    // VIEWER INITIALIZATION
+    // ============================================
+    const viewer = new Cesium.Viewer('cesiumContainer', {
+      terrainProvider: undefined,
+      baseLayerPicker: true,
+      geocoder: true,
+      homeButton: true,
+      sceneModePicker: true,
+      navigationHelpButton: true,
+      animation: false,
+      timeline: false,
+      fullscreenButton: true,
+      vrButton: false,
+      infoBox: true,
+      selectionIndicator: false,
+      shadows: true,
+      shouldAnimate: true
+    });
+
+    viewer.scene.screenSpaceCameraController.enableCollisionDetection = false;
+    viewer.scene.screenSpaceCameraController.minimumZoomDistance = 10;
+    viewer.scene.screenSpaceCameraController.maximumZoomDistance = 50000;
+    viewer.scene.screenSpaceCameraController.inertiaSpin = 0.9;
+    viewer.scene.screenSpaceCameraController.inertiaTranslate = 0.9;
+    viewer.scene.screenSpaceCameraController.inertiaZoom = 0.8;
+
+    // Store loaded imagery layers for toggling
+    const loadedLayers = {};
+
+    // ============================================
+    // LAYER MANAGEMENT
+    // ============================================
+    
+    async function loadImageryLayer(layerKey, config) {
+      if (!config.assetId) return null;
+      
+      const statusEl = document.getElementById(`status-${layerKey}`);
+      if (statusEl) {
+        statusEl.textContent = 'Loading...';
+        statusEl.className = 'layer-status loading';
+      }
+      
+      try {
+        const imageryProvider = await Cesium.IonImageryProvider.fromAssetId(config.assetId);
+        const layer = viewer.imageryLayers.addImageryProvider(imageryProvider);
+        
+        layer.alpha = config.defaultOpacity;
+        layer.show = config.defaultEnabled;
+        
+        loadedLayers[layerKey] = layer;
+        
+        if (statusEl) {
+          statusEl.textContent = 'Ready';
+          statusEl.className = 'layer-status ready';
+        }
+        
+        console.log(`Loaded: ${config.name}`);
+        return layer;
+        
+      } catch (error) {
+        console.error(`Error loading ${config.name}:`, error);
+        if (statusEl) {
+          statusEl.textContent = 'Error';
+          statusEl.className = 'layer-status error';
+        }
+        return null;
+      }
+    }
+
+    function toggleLayer(layerKey, enabled) {
+      const layer = loadedLayers[layerKey];
+      if (layer) {
+        layer.show = enabled;
+      }
+    }
+
+    function setLayerOpacity(layerKey, opacity) {
+      const layer = loadedLayers[layerKey];
+      if (layer) {
+        layer.alpha = opacity;
+      }
+    }
+
+    // ============================================
+    // UI GENERATION
+    // ============================================
+    
+    function buildLayerPanel() {
+      const content = document.getElementById('layerContent');
+      const groups = {};
+      
+      // Group layers
+      for (const [key, config] of Object.entries(LAYERS)) {
+        const group = config.group || 'other';
+        if (!groups[group]) groups[group] = [];
+        groups[group].push({ key, config });
+      }
+      
+      // Build UI for each group
+      for (const [groupKey, layers] of Object.entries(groups)) {
+        const hasActiveLayers = layers.some(l => l.config.assetId !== null);
+        if (!hasActiveLayers) continue;
+        
+        const groupDiv = document.createElement('div');
+        groupDiv.className = 'layer-group';
+        
+        const groupTitle = document.createElement('div');
+        groupTitle.className = 'layer-group-title';
+        groupTitle.textContent = GROUP_LABELS[groupKey] || groupKey;
+        groupDiv.appendChild(groupTitle);
+        
+        for (const { key, config } of layers) {
+          if (!config.assetId) continue;
+          
+          const itemDiv = document.createElement('div');
+          itemDiv.className = 'layer-item';
+          
+          // Header with checkbox
+          const headerDiv = document.createElement('div');
+          headerDiv.className = 'layer-header';
+          
+          const checkbox = document.createElement('input');
+          checkbox.type = 'checkbox';
+          checkbox.id = `layer-${key}`;
+          checkbox.checked = config.defaultEnabled;
+          checkbox.onchange = (e) => toggleLayer(key, e.target.checked);
+          
+          const label = document.createElement('label');
+          label.htmlFor = `layer-${key}`;
+          label.textContent = config.name;
+          
+          headerDiv.appendChild(checkbox);
+          headerDiv.appendChild(label);
+          itemDiv.appendChild(headerDiv);
+          
+          // Opacity control
+          const controlsDiv = document.createElement('div');
+          controlsDiv.className = 'layer-controls';
+          
+          const opacityDiv = document.createElement('div');
+          opacityDiv.className = 'opacity-control';
+          
+          const opacityLabel = document.createElement('label');
+          opacityLabel.textContent = 'Opacity';
+          
+          const opacitySlider = document.createElement('input');
+          opacitySlider.type = 'range';
+          opacitySlider.min = '0';
+          opacitySlider.max = '100';
+          opacitySlider.value = config.defaultOpacity * 100;
+          opacitySlider.id = `opacity-${key}`;
+          
+          const opacityValue = document.createElement('span');
+          opacityValue.className = 'opacity-value';
+          opacityValue.id = `opacity-value-${key}`;
+          opacityValue.textContent = Math.round(config.defaultOpacity * 100) + '%';
+          
+          opacitySlider.oninput = (e) => {
+            const val = e.target.value / 100;
+            setLayerOpacity(key, val);
+            opacityValue.textContent = e.target.value + '%';
+          };
+          
+          opacityDiv.appendChild(opacityLabel);
+          opacityDiv.appendChild(opacitySlider);
+          opacityDiv.appendChild(opacityValue);
+          controlsDiv.appendChild(opacityDiv);
+          
+          // Status indicator
+          const statusDiv = document.createElement('div');
+          statusDiv.className = 'layer-status';
+          statusDiv.id = `status-${key}`;
+          statusDiv.textContent = 'Pending';
+          controlsDiv.appendChild(statusDiv);
+          
+          itemDiv.appendChild(controlsDiv);
+          groupDiv.appendChild(itemDiv);
+        }
+        
+        content.appendChild(groupDiv);
+      }
+      
+      // Show message if no layers configured
+      if (content.children.length === 0) {
+        const msg = document.createElement('div');
+        msg.style.cssText = 'font-size:11px;color:#888;padding:10px;';
+        msg.textContent = 'No layers configured. Set assetId values in LAYERS config.';
+        content.appendChild(msg);
+      }
+    }
+
+    function toggleLayerPanel() {
+      document.body.classList.toggle('collapsed');
+    }
+
+    // ============================================
+    // INITIALIZATION
+    // ============================================
+    
+    async function init() {
+      try {
+        // Load terrain
+        console.log('Loading terrain...');
+        const terrainProvider = await Cesium.CesiumTerrainProvider.fromIonAssetId(DEM_ASSET_ID);
+        viewer.terrainProvider = terrainProvider;
+        console.log('Terrain loaded');
+
+        // Enable lighting
+        viewer.scene.globe.enableLighting = true;
+        
+        // Build layer panel UI
+        buildLayerPanel();
+        
+        // Load all configured imagery layers
+        // Layers are added ON TOP of the default base layer (no removeAll)
+        for (const [key, config] of Object.entries(LAYERS)) {
+          if (config.assetId && config.type === 'imagery') {
+            await loadImageryLayer(key, config);
+          }
+        }
+
+        // Fly to area
+        viewer.camera.flyTo({
+          destination: Cesium.Cartesian3.fromDegrees(
+            CAMERA_DESTINATION.longitude,
+            CAMERA_DESTINATION.latitude,
+            CAMERA_DESTINATION.height
+          ),
+          orientation: {
+            heading: Cesium.Math.toRadians(CAMERA_ORIENTATION.heading),
+            pitch: Cesium.Math.toRadians(CAMERA_ORIENTATION.pitch),
+            roll: Cesium.Math.toRadians(CAMERA_ORIENTATION.roll)
+          },
+          duration: 3
+        });
+
+        console.log('Initialization complete');
+
+      } catch (error) {
+        console.error('Initialization error:', error);
+        alert('Error: ' + error.message);
+      }
+    }
+
+    // Click handler for coordinates
+    viewer.screenSpaceEventHandler.setInputAction(function(click) {
+      const cartesian = viewer.camera.pickEllipsoid(click.position, viewer.scene.globe.ellipsoid);
+      if (cartesian) {
+        const cartographic = Cesium.Cartographic.fromCartesian(cartesian);
+        const lon = Cesium.Math.toDegrees(cartographic.longitude).toFixed(6);
+        const lat = Cesium.Math.toDegrees(cartographic.latitude).toFixed(6);
+        console.log(`Click: [${lon}, ${lat}]`);
+      }
+    }, Cesium.ScreenSpaceEventType.LEFT_CLICK);
+
+    init();
+  </script>
+</body>
+</html>
+
